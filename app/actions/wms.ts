@@ -1,12 +1,12 @@
 'use server'
 
 import type { DatabaseSync } from 'node:sqlite'
-import { getCurrentStaff } from '@/lib/db/auth'
+import { getCurrentStaff } from '@/lib/auth/auth'
 import { clean, transaction } from '@/lib/db'
 import { loadSnapshot, type WmsSnapshot } from '@/lib/db/queries'
 import { available, movementDirection, stockStatus } from '@/lib/wms/format'
 import { allowedMovementTypes, can, type StaffUser } from '@/lib/wms/permissions'
-import type { AlertStatus, Movement, MovementType, Product, Reservation } from '@/lib/wms/types'
+import type { AlertStatus, Movement, MovementType, Product, Reservation } from '@/types/wms'
 
 type ActionResult = { error: string } | { snapshot: WmsSnapshot }
 

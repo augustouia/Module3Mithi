@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { ReservationTable } from '@/components/wms/reservations/reservation-table'
+import { ReservationTable } from '@/components/features/reservations/reservation-table'
 
 export const metadata: Metadata = { title: 'Reservations — Mithi WMS' }
 

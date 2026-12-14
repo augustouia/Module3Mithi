@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { StaffSignIn } from '@/components/wms/login/staff-sign-in'
+import { StaffSignIn } from '@/components/features/auth/staff-sign-in'
 
 export const metadata: Metadata = { title: 'Sign in — Mithi WMS' }
 

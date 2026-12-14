@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server'
-import { staffForToken } from '@/lib/db/auth'
+import { staffForToken } from '@/lib/auth/auth'
 import { SESSION_COOKIE, canAccessRoute } from '@/lib/wms/permissions'
 
 export function proxy(request: NextRequest) {

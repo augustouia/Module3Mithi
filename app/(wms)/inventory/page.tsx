@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
-import { InventoryBrowser } from '@/components/wms/inventory/inventory-browser'
+import { InventoryBrowser } from '@/components/features/inventory/inventory-browser'
 
 export const metadata: Metadata = { title: 'Inventory — Mithi WMS' }
 

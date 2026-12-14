@@ -1,9 +1,9 @@
 import { redirect } from 'next/navigation'
-import { RecordMovementDialog } from '@/components/wms/movements/record-movement-dialog'
-import { SidebarNav } from '@/components/wms/sidebar'
-import { Topbar } from '@/components/wms/topbar'
-import { WmsProvider } from '@/components/wms/wms-provider'
-import { getCurrentStaff } from '@/lib/db/auth'
+import { RecordMovementDialog } from '@/components/features/movements/record-movement-dialog'
+import { SidebarNav } from '@/components/layout/sidebar'
+import { Topbar } from '@/components/layout/topbar'
+import { WmsProvider } from '@/components/shared/wms-provider'
+import { getCurrentStaff } from '@/lib/auth/auth'
 import { loadSnapshot } from '@/lib/db/queries'
 
 export default async function WmsLayout({ children }: { children: React.ReactNode }) {

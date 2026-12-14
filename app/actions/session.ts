@@ -2,7 +2,7 @@
 
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
-import { authenticate, createSession, deleteSession } from '@/lib/db/auth'
+import { authenticate, createSession, deleteSession } from '@/lib/auth/auth'
 import { SESSION_COOKIE } from '@/lib/wms/permissions'
 
 export async function signIn(formData: FormData) {
