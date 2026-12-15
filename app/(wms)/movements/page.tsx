@@ -1,8 +1,0 @@
-import type { Metadata } from 'next'
-import { MovementLedger } from '@/components/features/movements/movement-ledger'
-
-export const metadata: Metadata = { title: 'Stock Movements — Mithi WMS' }
-
-export default function MovementsPage() {
-  return <MovementLedger />
-}
