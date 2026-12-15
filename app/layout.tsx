@@ -16,10 +16,14 @@ const montserratAlt = Montserrat_Alternates({
 })
 
 export const metadata: Metadata = {
-  title: 'Mithi WMS — Inventory & Warehouse System',
+  title: 'Mithi Warehouse',
   description:
     'Manage stock levels, storage bins, movements, reservations and low stock alerts across every Mithi warehouse. Tara na, Sis!',
-  generator: 'v0.app',
+  icons: {
+    icon: '/mithi-circlelogo.png',
+    shortcut: '/mithi-circlelogo.png',
+    apple: '/mithi-circlelogo.png',
+  },
 }
 
 export const viewport: Viewport = {
