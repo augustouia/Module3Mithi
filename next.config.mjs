@@ -14,7 +14,7 @@ const nextConfig = {
   output: 'standalone',
   distDir: '.next',
   // Webpack aliases for path resolution
-  webpack: (config) => {
+  webpack: (config, { isServer }) => {
     config.resolve.alias = {
       ...config.resolve.alias,
       '@': resolve(__dirname),
@@ -33,6 +33,40 @@ const nextConfig = {
       '@/features/src/': resolve(__dirname, 'UI/src/features/'),
       '@/app/actions/': resolve(__dirname, 'app/actions/'),
     };
+
+    // Handle node: imports (e.g., node:crypto, node:diagnostics_channel from mysql2)
+    if (!isServer) {
+      config.resolve.fallback = {
+        ...config.resolve.fallback,
+        crypto: require.resolve('crypto-browserify'),
+        stream: require.resolve('stream-browserify'),
+        buffer: require.resolve('buffer'),
+        util: require.resolve('util'),
+        process: require.resolve('process/browser'),
+      };
+    }
+
+    // Handle node: protocol imports
+    config.resolve.plugins = config.resolve.plugins || [];
+    config.resolve.plugins.push({
+      apply(resolver) {
+        resolver.ensureHook('resolve')
+          .tapAsync('NodeProtocolPlugin', (request, resolveContext, callback) => {
+            if (request.request && request.request.startsWith('node:')) {
+              const modifiedRequest = { ...request, request: request.request.slice(5) };
+              return resolver.doResolve(
+                resolver.ensureHook('resolve'),
+                modifiedRequest,
+                'Resolved node: protocol',
+                resolveContext,
+                callback
+              );
+            }
+            callback();
+          });
+      },
+    });
+
     return config;
   },
 }
