@@ -4,6 +4,7 @@ services:
     runtime: node
     plan: free
     region: oregon
+    rootDir: ./API
     buildCommand: pnpm install --frozen-lockfile && pnpm build
     startCommand: pnpm start
     envVars:
