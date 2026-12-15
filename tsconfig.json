@@ -27,7 +27,13 @@
       "@hooks/*": ["./UI/src/hooks/*"],
       "@/db/*": ["./lib/db/*"],
       "@/lib/auth/*": ["./lib/auth/*"],
-      "@/lib/wms/*": ["./lib/wms/*"]
+      "@/lib/wms/*": ["./lib/wms/*"],
+      "@/components/layout/*": ["./UI/components/layout/*"],
+      "@/components/shared/*": ["./UI/components/shared/*"],
+      "@/components/features/*": ["./UI/components/features/*"],
+      "@/components/ui/*": ["./UI/src/components/ui/*"],
+      "@/features/*": ["./UI/src/features/*"],
+      "@/app/actions/*": ["./app/actions/*"]
     }
   },
   "include": [
