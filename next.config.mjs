@@ -1,4 +1,9 @@
 /** @type {import('next').NextConfig} */
+import { fileURLToPath } from 'url';
+import { dirname, resolve } from 'path';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+
 const nextConfig = {
   typescript: {
     ignoreBuildErrors: true,
@@ -8,17 +13,15 @@ const nextConfig = {
   },
   output: 'standalone',
   distDir: '.next',
-  // Disable Turbopack to use webpack config with aliases
-  // transpilePackages: ['@shared', '@lib', '@components', '@hooks'],
   // Webpack aliases for path resolution
   webpack: (config) => {
     config.resolve.alias = {
       ...config.resolve.alias,
-      '@': require('path').resolve(__dirname),
-      '@shared': require('path').resolve(__dirname, 'SHARED'),
-      '@lib': require('path').resolve(__dirname, 'lib'),
-      '@components': require('path').resolve(__dirname, 'UI/components'),
-      '@hooks': require('path').resolve(__dirname, 'UI/src/hooks'),
+      '@': resolve(__dirname),
+      '@shared': resolve(__dirname, 'SHARED'),
+      '@lib': resolve(__dirname, 'lib'),
+      '@components': resolve(__dirname, 'UI/components'),
+      '@hooks': resolve(__dirname, 'UI/src/hooks'),
     };
     return config;
   },
