@@ -1,212 +1,93 @@
-/**
- * WMS Permission System
- * Role-based access control for warehouse management
- */
+import type { MovementType } from '@/types/wms'
 
-import { StaffUser } from '@/lib/auth/auth';
+export type StaffRole = 'WAREHOUSE_PERSONNEL' | 'INVENTORY_STAFF'
 
-// Permission definitions
-export const PERMISSIONS = {
-  // Warehouse
-  WAREHOUSE_READ: 'warehouse:read',
-  WAREHOUSE_WRITE: 'warehouse:write',
-  WAREHOUSE_ALL: 'warehouse:all',
+export interface StaffUser {
+  id: string
+  email: string
+  name: string
+  role: StaffRole
+  shift: string
+  /** Warehouse staff are scoped to one site; inventory staff (null) see every warehouse. */
+  warehouseId: number | null
+  assignedWarehouse: string
+}
 
-  // Inventory
-  INVENTORY_READ: 'inventory:read',
-  INVENTORY_WRITE: 'inventory:write',
-  INVENTORY_ALL: 'inventory:all',
+export const ROLE_LABEL: Record<StaffRole, string> = {
+  WAREHOUSE_PERSONNEL: 'Warehouse Staff',
+  INVENTORY_STAFF: 'Inventory Staff',
+}
 
-  // Movements
-  MOVEMENTS_READ: 'movements:read',
-  MOVEMENTS_WRITE: 'movements:write',
-  MOVEMENTS_ALL: 'movements:all',
+export const ROLE_SUMMARY: Record<StaffRole, string> = {
+  WAREHOUSE_PERSONNEL: 'Receive, pick, put away and move stock between bins on the floor.',
+  INVENTORY_STAFF: 'Adjust counts, manage reservations, resolve alerts and export reports.',
+}
 
-  // Reservations
-  RESERVATIONS_READ: 'reservations:read',
-  RESERVATIONS_WRITE: 'reservations:write',
-  RESERVATIONS_ALL: 'reservations:all',
+export type Permission =
+  | 'movement:record'
+  | 'reservation:view'
+  | 'reservation:manage'
+  | 'alert:acknowledge'
+  | 'alert:receive'
+  | 'cost:view'
+  | 'report:view'
+  | 'report:export'
 
-  // Reports
-  REPORTS_READ: 'reports:read',
-  REPORTS_ALL: 'reports:all',
+export const PERMISSION_LABEL: Record<Permission, string> = {
+  'movement:record': 'Record stock movements',
+  'reservation:view': 'View reservations',
+  'reservation:manage': 'Commit or release reservations',
+  'alert:acknowledge': 'Acknowledge low stock alerts',
+  'alert:receive': 'Receive low stock alerts',
+  'cost:view': 'See unit cost and stock value',
+  'report:view': 'View inventory reports',
+  'report:export': 'Export reports to Excel',
+}
 
-  // Users
-  USERS_READ: 'users:read',
-  USERS_WRITE: 'users:write',
-  USERS_ALL: 'users:all',
+export const ALL_PERMISSIONS = Object.keys(PERMISSION_LABEL) as Permission[]
 
-  // Settings
-  SETTINGS_READ: 'settings:read',
-  SETTINGS_WRITE: 'settings:write',
-  SETTINGS_ALL: 'settings:all',
-} as const;
-
-export type Permission = typeof PERMISSIONS[keyof typeof PERMISSIONS];
-
-export type Role = 'SUPER_ADMIN' | 'WAREHOUSE_MANAGER' | 'WAREHOUSE_PERSONNEL' | 'INVENTORY_STAFF';
-
-// Role hierarchy (higher roles inherit lower role permissions)
-export const ROLE_HIERARCHY: Record<Role, Permission[]> = {
-  'SUPER_ADMIN': [
-    PERMISSIONS.WAREHOUSE_ALL,
-    PERMISSIONS.INVENTORY_ALL,
-    PERMISSIONS.MOVEMENTS_ALL,
-    PERMISSIONS.RESERVATIONS_ALL,
-    PERMISSIONS.REPORTS_ALL,
-    PERMISSIONS.USERS_ALL,
-    PERMISSIONS.SETTINGS_ALL,
+const ROLE_PERMISSIONS: Record<StaffRole, Permission[]> = {
+  WAREHOUSE_PERSONNEL: ['movement:record', 'alert:receive'],
+  INVENTORY_STAFF: [
+    'movement:record',
+    'reservation:view',
+    'reservation:manage',
+    'alert:acknowledge',
+    'cost:view',
+    'report:view',
+    'report:export',
   ],
-  'WAREHOUSE_MANAGER': [
-    PERMISSIONS.WAREHOUSE_READ,
-    PERMISSIONS.WAREHOUSE_WRITE,
-    PERMISSIONS.INVENTORY_READ,
-    PERMISSIONS.INVENTORY_WRITE,
-    PERMISSIONS.MOVEMENTS_READ,
-    PERMISSIONS.MOVEMENTS_WRITE,
-    PERMISSIONS.RESERVATIONS_READ,
-    PERMISSIONS.RESERVATIONS_WRITE,
-    PERMISSIONS.REPORTS_READ,
+}
+
+export function can(role: StaffRole, permission: Permission) {
+  return ROLE_PERMISSIONS[role].includes(permission)
+}
+
+export const MOVEMENT_GROUPS: Record<StaffRole, { group: string; types: MovementType[] }[]> = {
+  WAREHOUSE_PERSONNEL: [
+    { group: 'Stock in', types: ['STOCK_IN_RECEIPT', 'STOCK_IN_RETURN', 'STOCK_IN_TRANSFER'] },
+    { group: 'Stock out', types: ['STOCK_OUT_SALES', 'STOCK_OUT_TRANSFER', 'STOCK_OUT_VENDOR_RETURN'] },
+    { group: 'Internal', types: ['BIN_TRANSFER', 'QUARANTINE_MOVE'] },
   ],
-  'WAREHOUSE_PERSONNEL': [
-    PERMISSIONS.WAREHOUSE_READ,
-    PERMISSIONS.INVENTORY_READ,
-    PERMISSIONS.INVENTORY_WRITE,
-    PERMISSIONS.MOVEMENTS_READ,
-    PERMISSIONS.MOVEMENTS_WRITE,
-    PERMISSIONS.RESERVATIONS_READ,
-    PERMISSIONS.RESERVATIONS_WRITE,
+  INVENTORY_STAFF: [
+    { group: 'Adjustments', types: ['ADJUSTMENT_FOUND', 'ADJUSTMENT_DAMAGE', 'ADJUSTMENT_EXPIRY', 'ADJUSTMENT_THEFT_LOSS'] },
+    { group: 'Internal', types: ['QUARANTINE_MOVE'] },
   ],
-  'INVENTORY_STAFF': [
-    PERMISSIONS.INVENTORY_READ,
-    PERMISSIONS.INVENTORY_WRITE,
-    PERMISSIONS.MOVEMENTS_READ,
-    PERMISSIONS.MOVEMENTS_WRITE,
-    PERMISSIONS.REPORTS_READ,
-  ],
-};
-
-// Check if user has a specific permission or role
-export function can(user: StaffUser | null, permissionOrRole: Permission | Role): boolean {
-  if (!user) return false;
-
-  // Check if it's a role
-  const roles: Role[] = ['SUPER_ADMIN', 'WAREHOUSE_MANAGER', 'WAREHOUSE_PERSONNEL', 'INVENTORY_STAFF'];
-  if (roles.includes(permissionOrRole as Role)) {
-    return user.role === permissionOrRole;
-  }
-
-  // Check direct permissions
-  const permission = permissionOrRole as Permission;
-  if (user.permissions.includes(permission)) return true;
-
-  // Check if user has wildcard permission
-  if (user.permissions.includes(PERMISSIONS.WAREHOUSE_ALL)) return true;
-  if (user.permissions.includes(PERMISSIONS.INVENTORY_ALL)) return true;
-  if (user.permissions.includes(PERMISSIONS.MOVEMENTS_ALL)) return true;
-  if (user.permissions.includes(PERMISSIONS.RESERVATIONS_ALL)) return true;
-  if (user.permissions.includes(PERMISSIONS.REPORTS_ALL)) return true;
-  if (user.permissions.includes(PERMISSIONS.USERS_ALL)) return true;
-  if (user.permissions.includes(PERMISSIONS.SETTINGS_ALL)) return true;
-
-  return false;
 }
 
-// Check if user has a specific role
-export function hasRole(user: StaffUser | null, role: Role): boolean {
-  if (!user) return false;
-  return user.role === role;
+export function allowedMovementTypes(role: StaffRole): MovementType[] {
+  return MOVEMENT_GROUPS[role].flatMap((g) => g.types)
 }
 
-// Check if user has any of the permissions
-export function canAny(user: StaffUser | null, permissions: Permission[]): boolean {
-  if (!user) return false;
-  return permissions.some(p => can(user, p));
+const ROLE_ROUTES: Record<StaffRole, string[]> = {
+  WAREHOUSE_PERSONNEL: ['/', '/warehouses', '/inventory', '/movements', '/alerts'],
+  INVENTORY_STAFF: ['/', '/warehouses', '/inventory', '/movements', '/reservations', '/alerts', '/reports'],
 }
 
-// Check if user has all permissions
-export function canAll(user: StaffUser | null, permissions: Permission[]): boolean {
-  if (!user) return false;
-  return permissions.every(p => can(user, p));
+export function canAccessRoute(role: StaffRole, pathname: string) {
+  return ROLE_ROUTES[role].some((r) => (r === '/' ? pathname === '/' : pathname === r || pathname.startsWith(`${r}/`)))
 }
 
-// Get all permissions for a role
-export function getPermissionsForRole(role: string): Permission[] {
-  return ROLE_HIERARCHY[role] || [];
-}
+export const SESSION_COOKIE = 'mithi_staff'
 
-// Check if user can access a specific warehouse
-export function canAccessWarehouse(user: StaffUser | null, warehouseId: number): boolean {
-  if (!user) return false;
-
-  // Super admin and inventory staff can access all warehouses
-  if (can(user, PERMISSIONS.WAREHOUSE_ALL) || can(user, PERMISSIONS.INVENTORY_ALL)) {
-    return true;
-  }
-
-  // Warehouse manager can access their warehouse
-  if (can(user, PERMISSIONS.WAREHOUSE_WRITE)) {
-    return user.warehouseId === warehouseId;
-  }
-
-  // Warehouse personnel can only access their assigned warehouse
-  return user.warehouseId === warehouseId;
-}
-
-// Check if user can manage inventory in a warehouse
-export function canManageInventory(user: StaffUser | null, warehouseId: number): boolean {
-  if (!user) return false;
-
-  if (!canAccessWarehouse(user, warehouseId)) return false;
-
-  return can(user, PERMISSIONS.INVENTORY_WRITE);
-}
-
-// Check if user can view inventory in a warehouse
-export function canViewInventory(user: StaffUser | null, warehouseId: number): boolean {
-  if (!user) return false;
-
-  if (!canAccessWarehouse(user, warehouseId)) return false;
-
-  return can(user, PERMISSIONS.INVENTORY_READ);
-}
-
-// Check if user can create movements
-export function canCreateMovement(user: StaffUser | null, fromWarehouseId?: number, toWarehouseId?: number): boolean {
-  if (!user) return false;
-
-  if (!can(user, PERMISSIONS.MOVEMENTS_WRITE)) return false;
-
-  // Check warehouse access for both warehouses
-  if (fromWarehouseId && !canAccessWarehouse(user, fromWarehouseId)) return false;
-  if (toWarehouseId && !canAccessWarehouse(user, toWarehouseId)) return false;
-
-  return true;
-}
-
-// Check if user can manage reservations
-export function canManageReservations(user: StaffUser | null, warehouseId: number): boolean {
-  if (!user) return false;
-
-  if (!canAccessWarehouse(user, warehouseId)) return false;
-
-  return can(user, PERMISSIONS.RESERVATIONS_WRITE);
-}
-
-// Check if user can view reports
-export function canViewReports(user: StaffUser | null): boolean {
-  if (!user) return false;
-  return can(user, PERMISSIONS.REPORTS_READ);
-}
-
-// Check if user can manage users
-export function canManageUsers(user: StaffUser | null): boolean {
-  if (!user) return false;
-  return can(user, PERMISSIONS.USERS_WRITE);
-}
-
-// Check if user can manage settings
-export function canManageSettings(user: StaffUser | null): boolean {
-  if (!user) return false;
-  return can(user, PERMISSIONS.SETTINGS_WRITE);
-}
+export const SUPPORT_URL = process.env.NEXT_PUBLIC_SUPPORT_URL || 'https://mithi-support.vercel.app'

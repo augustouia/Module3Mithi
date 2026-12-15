@@ -1,161 +1,70 @@
-/**
- * Authentication Utilities
- * Server-side auth for Next.js App Router
- */
+import 'server-only'
+import { randomBytes } from 'node:crypto'
+import { cookies } from 'next/headers'
+import { warehouses } from '@/lib/wms/data'
+import { SESSION_COOKIE, type StaffRole, type StaffUser } from '@/lib/wms/permissions'
+import { getDb } from '@/lib/db/index'
+import { verifyPassword } from '@/lib/auth/password'
 
-import { cookies } from 'next/headers';
-import { getDb } from '@/db/mysql';
-import { RowDataPacket } from 'mysql2/promise';
+const SESSION_TTL_MS = 1000 * 60 * 60 * 12
 
-export interface StaffUser {
-  id: number;
-  name: string;
-  email: string;
-  role: string;
-  warehouseId: number | null;
-  permissions: string[];
+interface StaffRow {
+  id: string
+  email: string
+  name: string
+  role: StaffRole
+  shift: string
+  warehouseId: number | null
+  passwordHash: string
 }
 
-export interface JwtPayload {
-  sub: number;
-  email: string;
-  role: string;
-  warehouseId: number | null;
-  iat: number;
-  exp: number;
-}
-
-// Simple JWT secret (in production, use a proper secret from env)
-const JWT_SECRET = process.env.JWT_SECRET || 'your-super-secret-jwt-key-change-in-production';
-
-// Get current staff user from session cookie
-export async function getCurrentStaff(): Promise<StaffUser | null> {
-  try {
-    const cookieStore = await cookies();
-    const sessionCookie = cookieStore.get('wms_session');
-
-    if (!sessionCookie?.value) {
-      return null;
-    }
-
-    // Verify session (simplified - in production use proper JWT verification)
-    const sessionId = sessionCookie.value;
-
-    const db = getDb();
-    const [sessions] = await db.query<RowDataPacket[]>(
-      `SELECT s.*, u.id, u.name, u.email, u.role, u.warehouse_id
-       FROM staff_sessions s
-       JOIN users u ON s.user_id = u.id
-       WHERE s.session_id = ? AND s.expires_at > NOW()`,
-      [sessionId]
-    );
-
-    if (!sessions.length) {
-      return null;
-    }
-
-    const session = sessions[0];
-
-    // Get permissions based on role
-    const permissions = getPermissionsForRole(session.role);
-
-    return {
-      id: session.id,
-      name: session.name,
-      email: session.email,
-      role: session.role,
-      warehouseId: session.warehouse_id,
-      permissions,
-    };
-  } catch (error) {
-    console.error('Auth error:', error);
-    return null;
+function toStaffUser(row: StaffRow): StaffUser {
+  return {
+    id: row.id,
+    email: row.email,
+    name: row.name,
+    role: row.role,
+    shift: row.shift,
+    warehouseId: row.warehouseId,
+    assignedWarehouse:
+      row.warehouseId === null
+        ? 'All warehouses'
+        : (warehouses.find((w) => w.id === row.warehouseId)?.name ?? 'Unassigned'),
   }
 }
 
-// Get permissions for a role
-function getPermissionsForRole(role: string): string[] {
-  const rolePermissions: Record<string, string[]> = {
-    'SUPER_ADMIN': [
-      'warehouse:all',
-      'inventory:all',
-      'movements:all',
-      'reservations:all',
-      'reports:all',
-      'users:all',
-      'settings:all',
-    ],
-    'WAREHOUSE_MANAGER': [
-      'warehouse:read',
-      'warehouse:write',
-      'inventory:read',
-      'inventory:write',
-      'movements:read',
-      'movements:write',
-      'reservations:read',
-      'reservations:write',
-      'reports:read',
-    ],
-    'WAREHOUSE_PERSONNEL': [
-      'warehouse:read',
-      'inventory:read',
-      'inventory:write',
-      'movements:read',
-      'movements:write',
-      'reservations:read',
-      'reservations:write',
-    ],
-    'INVENTORY_STAFF': [
-      'inventory:read',
-      'inventory:write',
-      'movements:read',
-      'movements:write',
-      'reports:read',
-    ],
-  };
-
-  return rolePermissions[role] || [];
+export function authenticate(email: string, password: string) {
+  const row = getDb()
+    .prepare('SELECT * FROM staff WHERE email = ?')
+    .get(email.trim().toLowerCase()) as StaffRow | undefined
+  if (!row || !verifyPassword(password, row.passwordHash)) return null
+  return toStaffUser(row)
 }
 
-// Check if user has permission
-export function hasPermission(user: StaffUser | null, permission: string): boolean {
-  if (!user) return false;
-  return user.permissions.includes(permission) || user.permissions.includes('warehouse:all');
+export function createSession(staffId: string) {
+  const token = randomBytes(32).toString('hex')
+  const expiresAt = Date.now() + SESSION_TTL_MS
+  const db = getDb()
+  db.prepare('DELETE FROM sessions WHERE expiresAt < ?').run(Date.now())
+  db.prepare('INSERT INTO sessions (token, staffId, expiresAt) VALUES (?, ?, ?)').run(token, staffId, expiresAt)
+  return { token, expiresAt }
 }
 
-// Create session for user
-export async function createSession(userId: number): Promise<string> {
-  const db = getDb();
-  const sessionId = generateSessionId();
-  const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 days
-
-  await db.query(
-    `INSERT INTO staff_sessions (session_id, user_id, expires_at) VALUES (?, ?, ?)`,
-    [sessionId, userId, expiresAt]
-  );
-
-  return sessionId;
+export function deleteSession(token: string) {
+  getDb().prepare('DELETE FROM sessions WHERE token = ?').run(token)
 }
 
-// Delete session
-export async function deleteSession(sessionId: string): Promise<void> {
-  const db = getDb();
-  await db.query(`DELETE FROM staff_sessions WHERE session_id = ?`, [sessionId]);
+export function staffForToken(token: string | undefined): StaffUser | null {
+  if (!token) return null
+  const row = getDb()
+    .prepare(
+      `SELECT staff.* FROM sessions JOIN staff ON staff.id = sessions.staffId
+       WHERE sessions.token = ? AND sessions.expiresAt > ?`,
+    )
+    .get(token, Date.now()) as StaffRow | undefined
+  return row ? toStaffUser(row) : null
 }
 
-function generateSessionId(): string {
-  return Math.random().toString(36).substring(2, 15) +
-         Math.random().toString(36).substring(2, 15);
-}
-
-// Verify password (simplified - use bcrypt in production)
-export async function verifyPassword(password: string, hash: string): Promise<boolean> {
-  // In production, use bcrypt.compare(password, hash)
-  return password === hash; // Simplified for demo
-}
-
-// Hash password (simplified - use bcrypt in production)
-export async function hashPassword(password: string): Promise<string> {
-  // In production, use bcrypt.hash(password, 10)
-  return password; // Simplified for demo
+export async function getCurrentStaff() {
+  return staffForToken((await cookies()).get(SESSION_COOKIE)?.value)
 }
