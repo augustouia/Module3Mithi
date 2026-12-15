@@ -5,8 +5,8 @@ import { DatabaseSync } from 'node:sqlite'
 import { seedDatabase } from './seed'
 
 const DB_PATH = process.env.VERCEL
-  ? '/tmp/mithi-wms.db'
-  : path.join(process.cwd(), 'data', 'mithi-wms.db')
+  ? '/tmp/m3.db'
+  : path.join(process.cwd(), 'data', 'm3.db')
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS staff (
