@@ -46,7 +46,7 @@ export function UserMenu() {
         <DropdownMenuSeparator />
         <DropdownMenuItem render={<a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" />}>
           <LifeBuoy aria-hidden="true" />
-          Customer Support
+          Support
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem variant="destructive" onClick={() => signOut()}>
