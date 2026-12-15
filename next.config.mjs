@@ -7,10 +7,9 @@ const nextConfig = {
     unoptimized: true,
   },
   output: 'standalone',
-  // Point to the API/app directory
   distDir: '.next',
-  // Transpile packages for monorepo
-  transpilePackages: ['@shared', '@lib', '@components', '@hooks'],
+  // Disable Turbopack to use webpack config with aliases
+  // transpilePackages: ['@shared', '@lib', '@components', '@hooks'],
   // Webpack aliases for path resolution
   webpack: (config) => {
     config.resolve.alias = {
