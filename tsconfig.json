@@ -24,7 +24,10 @@
       "@shared/*": ["./SHARED/*"],
       "@lib/*": ["./lib/*"],
       "@components/*": ["./UI/components/*"],
-      "@hooks/*": ["./UI/src/hooks/*"]
+      "@hooks/*": ["./UI/src/hooks/*"],
+      "@/db/*": ["./lib/db/*"],
+      "@/lib/auth/*": ["./lib/auth/*"],
+      "@/lib/wms/*": ["./lib/wms/*"]
     }
   },
   "include": [

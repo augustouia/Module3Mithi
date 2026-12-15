@@ -22,9 +22,9 @@ const nextConfig = {
       '@lib': resolve(__dirname, 'lib'),
       '@components': resolve(__dirname, 'UI/components'),
       '@hooks': resolve(__dirname, 'UI/src/hooks'),
-      '@/db': resolve(__dirname, 'lib/db'),
-      '@/lib/auth': resolve(__dirname, 'lib/auth'),
-      '@/lib/wms': resolve(__dirname, 'lib/wms'),
+      '@/db/': resolve(__dirname, 'lib/db/'),
+      '@/lib/auth/': resolve(__dirname, 'lib/auth/'),
+      '@/lib/wms/': resolve(__dirname, 'lib/wms/'),
     };
     return config;
   },
