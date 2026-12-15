@@ -6,10 +6,9 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
-  // Set the app directory to API/app
-  experimental: {
-    appDir: true,
-  },
+  output: 'standalone',
+  // Point to the API/app directory
+  distDir: '.next',
   // Transpile packages for monorepo
   transpilePackages: ['@shared', '@lib', '@components', '@hooks'],
   // Webpack aliases for path resolution

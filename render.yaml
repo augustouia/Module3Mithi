@@ -4,8 +4,8 @@ services:
     runtime: node
     plan: free
     region: oregon
-    buildCommand: cd API && pnpm install --frozen-lockfile && pnpm build
-    startCommand: cd API && pnpm start
+    buildCommand: pnpm install --frozen-lockfile && pnpm build
+    startCommand: pnpm start
     envVars:
       - key: NODE_VERSION
         value: 22
