@@ -13,4 +13,16 @@ services:
         value: 1
       - key: BUILD_ID
         value: "20241216-1"
+      - key: DB_HOST
+        value: gateway01.ap-southeast-1.prod.aws.tidbcloud.com
+      - key: DB_PORT
+        value: "4000"
+      - key: DB_NAME
+        value: mithi_v2
+      - key: DB_USER
+        value: 323ib8gqNPJCmo6.root
+      - key: DB_PASSWORD
+        value: 3uhraqrsazLC4izh
+      - key: DB_SSL
+        value: "true"
     autoDeploy: true
