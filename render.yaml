@@ -5,7 +5,7 @@ services:
     plan: free
     region: oregon
     buildCommand: pnpm install --frozen-lockfile && pnpm build
-    startCommand: pnpm start
+    startCommand: node .next/standalone/server.js
     envVars:
       - key: NODE_VERSION
         value: 22
