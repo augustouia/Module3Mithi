@@ -16,9 +16,11 @@ interface TabsProps {
 
 const Tabs = ({ value, onValueChange, children, className }: TabsProps) => {
   return (
-    <div className={cn(className)} data-value={value} onValueChange={onValueChange}>
-      {children}
-    </div>
+    <TabsContext.Provider value={{ value, onValueChange }}>
+      <div className={cn(className)} data-value={value}>
+        {children}
+      </div>
+    </TabsContext.Provider>
   );
 };
 
