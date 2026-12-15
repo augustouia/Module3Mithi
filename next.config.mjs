@@ -1,8 +1,10 @@
 /** @type {import('next').NextConfig} */
 import { fileURLToPath } from 'url';
 import { dirname, resolve } from 'path';
+import { createRequire } from 'module';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
+const require = createRequire(import.meta.url);
 
 const nextConfig = {
   typescript: {
@@ -35,37 +37,41 @@ const nextConfig = {
     };
 
     // Handle node: imports (e.g., node:crypto, node:diagnostics_channel from mysql2)
+    // Apply fallbacks for both server and client to handle node: protocol
+    config.resolve.fallback = {
+      ...config.resolve.fallback,
+      crypto: require.resolve('crypto-browserify'),
+      stream: require.resolve('stream-browserify'),
+      buffer: require.resolve('buffer'),
+      util: require.resolve('util'),
+      process: require.resolve('process/browser'),
+    };
+
+    // Use resolve.alias to handle node: protocol for client
     if (!isServer) {
-      config.resolve.fallback = {
-        ...config.resolve.fallback,
-        crypto: require.resolve('crypto-browserify'),
-        stream: require.resolve('stream-browserify'),
-        buffer: require.resolve('buffer'),
-        util: require.resolve('util'),
-        process: require.resolve('process/browser'),
+      config.resolve.alias = {
+        ...config.resolve.alias,
+        'node:crypto': require.resolve('crypto-browserify'),
+        'node:stream': require.resolve('stream-browserify'),
+        'node:buffer': require.resolve('buffer'),
+        'node:util': require.resolve('util'),
+        'node:process': require.resolve('process/browser'),
+        'node:diagnostics_channel': false,
       };
     }
 
-    // Handle node: protocol imports
-    config.resolve.plugins = config.resolve.plugins || [];
-    config.resolve.plugins.push({
-      apply(resolver) {
-        resolver.ensureHook('resolve')
-          .tapAsync('NodeProtocolPlugin', (request, resolveContext, callback) => {
-            if (request.request && request.request.startsWith('node:')) {
-              const modifiedRequest = { ...request, request: request.request.slice(5) };
-              return resolver.doResolve(
-                resolver.ensureHook('resolve'),
-                modifiedRequest,
-                'Resolved node: protocol',
-                resolveContext,
-                callback
-              );
-            }
-            callback();
-          });
-      },
-    });
+    // For server, use externals to not bundle node: modules
+    if (isServer) {
+      config.externals = config.externals || [];
+      config.externals.push({
+        'node:crypto': 'commonjs node:crypto',
+        'node:diagnostics_channel': 'commonjs node:diagnostics_channel',
+        'node:stream': 'commonjs node:stream',
+        'node:buffer': 'commonjs node:buffer',
+        'node:util': 'commonjs node:util',
+        'node:process': 'commonjs node:process',
+      });
+    }
 
     return config;
   },

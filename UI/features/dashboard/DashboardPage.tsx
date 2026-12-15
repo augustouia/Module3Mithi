@@ -5,6 +5,7 @@ import { KpiGrid } from '@/components/features/dashboard/kpi-grid'
 import { WorkspaceCards } from '@/components/features/dashboard/workspace-cards'
 import { FlowChart } from '@/components/features/dashboard/flow-chart'
 import { ActivityPanels } from '@/components/features/dashboard/activity-panels'
+import { useMemo } from 'react'
 import { SpaceUtilization } from '@/components/features/dashboard/space-utilization'
 import { RolePermissions } from '@/components/features/dashboard/role-permissions'
 
@@ -42,6 +43,12 @@ export function DashboardPage({ user, initialData }: DashboardPageProps) {
 
   const isWarehouse = user.role === 'WAREHOUSE_PERSONNEL'
 
+  const productById = useMemo(() => {
+    const map = new Map<number, any>()
+    initialData.products?.forEach((p) => map.set(p.id, p))
+    return (id: number) => map.get(id)
+  }, [initialData.products])
+
   return (
     <div className="flex h-[calc(100vh-4rem)] flex-col gap-6 p-4 md:p-6 lg:p-8">
       <HeroBanner />
@@ -64,6 +71,7 @@ export function DashboardPage({ user, initialData }: DashboardPageProps) {
           movements={initialData.movements}
           alerts={initialData.alerts}
           reservations={initialData.reservations}
+          productById={productById}
         />
         <SpaceUtilization
           warehouses={initialData.warehouses}

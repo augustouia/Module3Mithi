@@ -5,7 +5,6 @@ import Link from 'next/link'
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Lock } from 'lucide-react'
 import { MOVEMENT_LABEL, movementDirection, relativeFromNow } from '@/lib/wms/format'
 import { Panel, PriorityBadge } from '@/components/shared/shared'
-import { useWms } from '@/components/shared/wms-provider'
 
 export const DIRECTION_ICON = {
   in: ArrowDownLeft,
@@ -14,8 +13,23 @@ export const DIRECTION_ICON = {
   internal: ArrowLeftRight,
 }
 
-export function RecentMovements() {
-  const { movements, productById } = useWms()
+interface ActivityPanelsProps {
+  movements: any[]
+  alerts: any[]
+  reservations: any[]
+  productById: (id: number) => any
+}
+
+export function ActivityPanels({ movements, alerts, reservations, productById }: ActivityPanelsProps) {
+  return (
+    <>
+      <RecentMovements movements={movements} productById={productById} />
+      <AlertsPreview alerts={alerts} productById={productById} />
+    </>
+  )
+}
+
+function RecentMovements({ movements, productById }: { movements: any[], productById: (id: number) => any }) {
   return (
     <Panel
       title="Recent movements"
@@ -53,8 +67,7 @@ export function RecentMovements() {
   )
 }
 
-export function AlertsPreview() {
-  const { alerts, productById } = useWms()
+function AlertsPreview({ alerts, productById }: { alerts: any[], productById: (id: number) => any }) {
   const active = alerts.filter((a) => a.status === 'ACTIVE')
   return (
     <Panel

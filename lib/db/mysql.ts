@@ -3,7 +3,7 @@
  * Uses mysql2/promise for TiDB Cloud / MySQL compatibility
  */
 
-import mysql, { Pool, PoolConnection, RowDataPacket, ResultSetHeader, PoolOptions } from 'mysql2/promise';
+import mysql, { PoolOptions, Pool, PoolConnection, RowDataPacket, ResultSetHeader } from 'mysql2/promise';
 
 // Database configuration from environment variables
 const poolOptions: PoolOptions = {
