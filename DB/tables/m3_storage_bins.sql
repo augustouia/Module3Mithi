@@ -1,5 +1,5 @@
 -- M3 Storage Bins
--- Run in: ecommerce database (after 01_m3_warehouses.sql)
+-- Run in: mithi_v2 database (after 01_m3_warehouses.sql)
 -- Links to core: storage_bins (core_bin_id), warehouses (core_warehouse_id)
 
 SET NAMES utf8mb4;

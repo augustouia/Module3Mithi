@@ -1,5 +1,5 @@
 -- M3 Staff
--- Run in: ecommerce database (after 01_m3_warehouses.sql)
+-- Run in: mithi_v2 database (after 01_m3_warehouses.sql)
 -- Links to core: users (core_user_id), warehouses (core_warehouse_id), notifications (core_notification_id)
 
 SET NAMES utf8mb4;

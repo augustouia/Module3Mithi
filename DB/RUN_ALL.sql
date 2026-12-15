@@ -1,8 +1,8 @@
 -- ============================================================
 -- M3 MODULE - COMPLETE INSTALLATION SCRIPT
--- Database: ecommerce (TiDB Cloud / MySQL)
+-- Database: mithi_v2 (TiDB Cloud / MySQL)
 -- Run order: Core Extensions → Inventory Scheduling → Tables → Views
--- In Navicat: Select ecommerce database, then execute this file
+-- In Navicat: Select mithi_v2 database, then execute each file individually
 -- ============================================================
 
 SET NAMES utf8mb4;
@@ -52,11 +52,11 @@ SHOW TABLES LIKE 'm3_%';
 
 -- Verify core M3 columns added
 SELECT 'warehouses' AS table_name, COUNT(*) AS m3_cols
-FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA='ecommerce' AND TABLE_NAME='warehouses' AND COLUMN_NAME LIKE 'm3_%'
-UNION ALL SELECT 'products', COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA='ecommerce' AND TABLE_NAME='products' AND COLUMN_NAME LIKE 'm3_%'
-UNION ALL SELECT 'storage_bins', COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA='ecommerce' AND TABLE_NAME='storage_bins' AND COLUMN_NAME LIKE 'm3_%'
-UNION ALL SELECT 'inventory', COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA='ecommerce' AND TABLE_NAME='inventory' AND COLUMN_NAME LIKE 'm3_%'
-UNION ALL SELECT 'low_stock_alerts', COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA='ecommerce' AND TABLE_NAME='low_stock_alerts' AND COLUMN_NAME LIKE 'm3_%';
+FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA='mithi_v2' AND TABLE_NAME='warehouses' AND COLUMN_NAME LIKE 'm3_%'
+UNION ALL SELECT 'products', COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA='mithi_v2' AND TABLE_NAME='products' AND COLUMN_NAME LIKE 'm3_%'
+UNION ALL SELECT 'storage_bins', COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA='mithi_v2' AND TABLE_NAME='storage_bins' AND COLUMN_NAME LIKE 'm3_%'
+UNION ALL SELECT 'inventory', COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA='mithi_v2' AND TABLE_NAME='inventory' AND COLUMN_NAME LIKE 'm3_%'
+UNION ALL SELECT 'low_stock_alerts', COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA='mithi_v2' AND TABLE_NAME='low_stock_alerts' AND COLUMN_NAME LIKE 'm3_%';
 
 -- Verify counts
 SELECT 'm3_warehouses' AS table_name, COUNT(*) AS count FROM m3_warehouses
@@ -73,7 +73,7 @@ UNION ALL SELECT 'm3_stock_schedules', COUNT(*) FROM m3_stock_schedules
 UNION ALL SELECT 'm3_inventory_audit', COUNT(*) FROM m3_inventory_audit;
 
 -- Verify views
-SHOW FULL TABLES WHERE Table_type = 'VIEW' AND Tables_in_ecommerce LIKE 'm3_v_%';
+SHOW FULL TABLES WHERE Table_type = 'VIEW' AND Tables_in_mithi_v2 LIKE 'm3_v_%';
 
 -- Verify cross-module FK columns
 SELECT
@@ -82,7 +82,7 @@ SELECT
   REFERENCED_TABLE_NAME,
   REFERENCED_COLUMN_NAME
 FROM INFORMATION_SCHEMA.KEY_COLUMN_USAGE
-WHERE TABLE_SCHEMA = 'ecommerce'
+WHERE TABLE_SCHEMA = 'mithi_v2'
   AND TABLE_NAME LIKE 'm3_%'
   AND REFERENCED_TABLE_NAME IS NOT NULL
 ORDER BY TABLE_NAME, COLUMN_NAME;

@@ -1,5 +1,5 @@
 -- M3 Staff Seed Data
--- Run in: ecommerce database (after 03_m3_staff.sql, m3_warehouses_seed.sql)
+-- Run in: mithi_v2 database (after 03_m3_staff.sql, m3_warehouses_seed.sql)
 -- Password for all: Mithi@2026 (argon2id hashed)
 
 SET NAMES utf8mb4;

@@ -1,5 +1,5 @@
 -- M3 Sessions
--- Run in: ecommerce database (after 03_m3_staff.sql)
+-- Run in: mithi_v2 database (after 03_m3_staff.sql)
 -- Links to core: users (core_user_id)
 
 SET NAMES utf8mb4;

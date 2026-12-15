@@ -1,5 +1,5 @@
 -- M3 Reservations (Stock Holds)
--- Run in: ecommerce database (after 05_m3_inventory.sql, 01_m3_warehouses.sql)
+-- Run in: mithi_v2 database (after 05_m3_inventory.sql, 01_m3_warehouses.sql)
 -- Links to core: orders (core_order_id), order_items (core_order_item_id), products (core_product_id), warehouses (core_warehouse_id), notifications (core_notification_id)
 
 SET NAMES utf8mb4;

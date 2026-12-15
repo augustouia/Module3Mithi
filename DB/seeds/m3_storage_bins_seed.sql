@@ -1,5 +1,5 @@
 -- M3 Storage Bins Seed Data (108 bins)
--- Run in: ecommerce database (after 02_m3_storage_bins.sql, m3_warehouses_seed.sql)
+-- Run in: mithi_v2 database (after 02_m3_storage_bins.sql, m3_warehouses_seed.sql)
 
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;

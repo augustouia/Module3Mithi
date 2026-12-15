@@ -1,6 +1,6 @@
 -- ============================================================
 -- M3 MODULE - INVENTORY SCHEDULING SYSTEM
--- Database: ecommerce (TiDB Cloud / MySQL)
+-- Database: mithi_v2 (TiDB Cloud / MySQL)
 -- Adds: Delivery Schedules, Stock Scheduling, Audit Trail
 -- Safe: Only CREATES new tables, uses INSERT IGNORE for seeds
 -- Run AFTER m3_core_extensions.sql
@@ -329,7 +329,7 @@ SHOW TABLES LIKE 'm3_stock_%';
 SHOW TABLES LIKE 'm3_inventory_audit';
 
 -- Verify views
-SHOW FULL TABLES WHERE Table_type = 'VIEW' AND Tables_in_ecommerce LIKE 'm3_v_%';
+SHOW FULL TABLES WHERE Table_type = 'VIEW' AND Tables_in_mithi_v2 LIKE 'm3_v_%';
 
 -- Verify counts
 SELECT 'm3_delivery_schedules' AS table_name, COUNT(*) AS count FROM m3_delivery_schedules

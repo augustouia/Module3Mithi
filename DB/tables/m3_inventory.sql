@@ -1,5 +1,5 @@
 -- M3 Inventory (Products)
--- Run in: ecommerce database (after 01_m3_warehouses.sql, 02_m3_storage_bins.sql)
+-- Run in: mithi_v2 database (after 01_m3_warehouses.sql, 02_m3_storage_bins.sql)
 -- Links to core: products (core_product_id), warehouses (core_warehouse_id), storage_bins (core_bin_id)
 
 SET NAMES utf8mb4;

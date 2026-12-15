@@ -1,5 +1,5 @@
 -- M3 Inventory Seed Data (10 products)
--- Run in: ecommerce database (after 05_m3_inventory.sql, m3_warehouses_seed.sql, m3_storage_bins_seed.sql)
+-- Run in: mithi_v2 database (after 05_m3_inventory.sql, m3_warehouses_seed.sql, m3_storage_bins_seed.sql)
 
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;

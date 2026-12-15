@@ -1,5 +1,5 @@
 -- M3 Stock View (Real-time Availability)
--- Run in: ecommerce database (after all tables created)
+-- Run in: mithi_v2 database (after all tables created)
 
 SET NAMES utf8mb4;
 

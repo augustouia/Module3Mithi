@@ -1,5 +1,5 @@
 -- M3 Warehouses Seed Data
--- Run in: ecommerce database (after 01_m3_warehouses.sql)
+-- Run in: mithi_v2 database (after 01_m3_warehouses.sql)
 
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;

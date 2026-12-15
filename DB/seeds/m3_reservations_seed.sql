@@ -1,5 +1,5 @@
 -- M3 Reservations Seed Data (9 reservations)
--- Run in: ecommerce database (after 07_m3_reservations.sql, m3_inventory_seed.sql, m3_warehouses_seed.sql)
+-- Run in: mithi_v2 database (after 07_m3_reservations.sql, m3_inventory_seed.sql, m3_warehouses_seed.sql)
 
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;

@@ -1,5 +1,5 @@
 -- M3 Warehouses
--- Run in: ecommerce database
+-- Run in: mithi_v2 database
 -- Links to core: warehouses (core_warehouse_id)
 
 SET NAMES utf8mb4;
