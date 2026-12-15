@@ -1,5 +1,5 @@
 import 'server-only'
-import { randomBytes } from 'node:crypto'
+import { randomBytes } from 'crypto'
 import { cookies } from 'next/headers'
 import { warehouses } from '@/lib/wms/data'
 import { SESSION_COOKIE, type StaffRole, type StaffUser } from '@/lib/wms/permissions'
