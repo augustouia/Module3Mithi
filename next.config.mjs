@@ -29,7 +29,8 @@ const nextConfig = {
       '@/components/shared/': resolve(__dirname, 'UI/components/shared/'),
       '@/components/features/': resolve(__dirname, 'UI/components/features/'),
       '@/components/ui/': resolve(__dirname, 'UI/src/components/ui/'),
-      '@/features/': resolve(__dirname, 'UI/src/features/'),
+      '@/features/': resolve(__dirname, 'UI/features/'),
+      '@/features/src/': resolve(__dirname, 'UI/src/features/'),
       '@/app/actions/': resolve(__dirname, 'app/actions/'),
     };
     return config;

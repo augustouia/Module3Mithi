@@ -32,7 +32,7 @@
       "@/components/shared/*": ["./UI/components/shared/*"],
       "@/components/features/*": ["./UI/components/features/*"],
       "@/components/ui/*": ["./UI/src/components/ui/*"],
-      "@/features/*": ["./UI/src/features/*"],
+      "@/features/*": ["./UI/features/*", "./UI/src/features/*"],
       "@/app/actions/*": ["./app/actions/*"]
     }
   },
